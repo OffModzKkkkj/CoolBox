@@ -112,11 +112,13 @@ class Browser(object):
     def goto(self, genome_range, who=None):
         if isinstance(genome_range, str):
             genome_range = GenomeRange(genome_range)
+        # Bound the range to valid chromosome limits
+        genome_range = self.chrom_lengthes.bound_range(genome_range)
         if not self.chrom_lengthes.check_range(genome_range):
             raise ValueError("The genome range {} is not valid.".format(genome_range))
         self.current_range = genome_range
         frame_range = GenomeRange(genome_range.chrom,
-                                  genome_range.start - 1,  # NOTE: frame's start is zero based
+                                  max(genome_range.start - 1, 0),  # NOTE: frame start is zero based
                                   genome_range.end)
         self.frame.goto(frame_range)
 
